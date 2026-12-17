@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hvordan ligger du an? – Norsk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2F5F8; --surface:#FFFFFF; --ink:#16233A; --muted:#56667C; --line:#D3DCE6;
+  --grid:rgba(22,35,58,.05); --done:#0F7F6D; --done-soft:#D7EEE9; --todo:#E3E9F0; --focus:#2F5BD3;
+  --l1:#2F5BD3; --l2:#9B5A00; --l3:#7A3FB8;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --paper:#101824; --surface:#18222F; --ink:#E7EDF4; --muted:#9AA9BB; --line:#2B394A;
+  --grid:rgba(231,237,244,.04); --done:#3CC3AC; --done-soft:#173A36; --todo:#243244; --focus:#7EA2FF;
+  --l1:#8CA8FF; --l2:#E2A653; --l3:#C9A4FF; }}
+:root[data-theme="dark"]{
+  --paper:#101824; --surface:#18222F; --ink:#E7EDF4; --muted:#9AA9BB; --line:#2B394A;
+  --grid:rgba(231,237,244,.04); --done:#3CC3AC; --done-soft:#173A36; --todo:#243244; --focus:#7EA2FF;
+  --l1:#8CA8FF; --l2:#E2A653; --l3:#C9A4FF; }
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;color:var(--ink);background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+  font:400 1.0625rem/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:2rem 1.25rem 4rem}
+header{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:flex-end;justify-content:space-between;margin-bottom:1.75rem}
+.course{color:var(--muted);font-size:.95rem;margin:0 0 .35rem}
+h1{font-size:clamp(2rem,6vw,3rem);font-weight:800;letter-spacing:-.02em}
+.name label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:.25rem}
+.name input{font:inherit;padding:.5rem .7rem;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:14rem;max-width:100%}
+
+.map{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:1.25rem 1.25rem 1rem}
+.score{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1rem;margin-bottom:1rem}
+.score .big{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:clamp(2.6rem,9vw,4rem);line-height:1;color:var(--done);font-variant-numeric:tabular-nums}
+.score p{margin:0;max-width:34rem}
+.bar{display:flex;gap:3px;height:76px;border-radius:8px;overflow:hidden}
+.seg{position:relative;flex-grow:var(--w);flex-basis:0;min-width:0;background:var(--todo);border:0;padding:0;cursor:pointer;color:inherit;font:inherit}
+.seg .fill{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p)*100%);background:var(--done);transition:height .45s ease}
+.seg span{position:absolute;left:6px;top:6px;right:4px;font-size:.72rem;font-weight:700;line-height:1.15;text-align:left;overflow:hidden;color:var(--ink);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;bottom:4px}
+.seg.full span{color:#fff}
+:root[data-theme="dark"] .seg.full span{color:#0c1a17}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg.full span{color:#0c1a17}}
+.seg:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.seg.narrow span{display:none}
+.mapnote{font-size:.88rem;color:var(--muted);margin:.75rem 0 0}
+
+.tools{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin:1.5rem 0 .5rem}
+.toggle{display:flex;align-items:center;gap:.5rem;cursor:pointer}
+.toggle input{width:1.15rem;height:1.15rem;accent-color:var(--done)}
+.tools .spacer{flex:1}
+button.btn{font:inherit;font-size:.95rem;padding:.45rem .9rem;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.btn:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.intro{margin:.25rem 0 0;color:var(--muted);font-size:.95rem}
+
+.theme{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;margin-top:1rem;overflow:hidden}
+.theme.complete{border-color:var(--done)}
+.thead{padding:1.1rem 1.25rem .9rem;border-bottom:1.5px solid var(--line)}
+.trow{display:flex;gap:1rem;align-items:flex-start;justify-content:space-between}
+h2{font-size:1.4rem;font-weight:700}
+.count{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;font-size:1.05rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem .5rem;margin-top:.55rem;font-size:.85rem}
+.tag{border:1.5px solid var(--line);border-radius:999px;padding:.05rem .55rem;color:var(--muted)}
+.tag.l1{border-color:var(--l1);color:var(--l1)} .tag.l2{border-color:var(--l2);color:var(--l2)} .tag.l3{border-color:var(--l3);color:var(--l3)}
+.book{font-size:.9rem;color:var(--muted);margin:.5rem 0 0}
+.minibar{height:6px;border-radius:3px;background:var(--todo);margin-top:.8rem;overflow:hidden}
+.minibar i{display:block;height:100%;background:var(--done);width:0;transition:width .45s ease}
+ul.goals{list-style:none;margin:0;padding:.35rem 0}
+.goal{display:grid;grid-template-columns:1fr auto;align-items:start}
+.goal label{display:flex;gap:.8rem;align-items:flex-start;padding:.55rem .5rem .55rem 1.25rem;cursor:pointer}
+.goal label:hover{background:var(--paper)}
+.goal > label input{appearance:none;flex:none;width:1.45rem;height:1.45rem;margin:.05rem 0 0;border:2px solid var(--muted);border-radius:6px;background:var(--surface);display:grid;place-content:center;cursor:pointer}
+.goal > label input::after{content:"";display:block;width:7px;height:13px;margin-top:-3px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) scale(0);transition:transform .15s ease}
+.goal > label input:checked{background:var(--done);border-color:var(--done)}
+.goal > label input:checked::after{transform:rotate(45deg) scale(1)}
+:root[data-theme="dark"] .goal > label input::after{border-color:#0c1a17}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .goal > label input::after{border-color:#0c1a17}}
+.goal > label input:checked + span{color:var(--muted)}
+.hide-done .goal.is-done{display:none}
+.hide-done .theme.complete{display:none}
+.goal.lvhide,.theme.nogoals{display:none!important}
+details{border-top:1.5px solid var(--line)}
+summary{cursor:pointer;padding:.7rem 1.25rem;font-weight:700;font-size:.95rem;color:var(--muted);list-style-position:inside}
+.tasks{padding:0 1.25rem 1rem}
+.tasks .hint{margin:0 0 .5rem;font-size:.9rem;color:var(--muted)}
+ol.splist{margin:0;padding-left:1.4rem}
+ol.splist li{padding:.3rem 0;border-top:1px solid var(--line)}
+ol.splist li:first-child{border-top:0}
+.empty{display:none;text-align:center;padding:2rem 1rem;border:1.5px dashed var(--done);border-radius:14px;margin-top:1rem}
+.hide-done.all-done .empty{display:block}
+footer{margin-top:2.5rem;font-size:.85rem;color:var(--muted)}
+footer p{margin:0 0 .5rem}
+
+.testbtn{font:inherit;font-size:.85rem;font-weight:700;margin:.5rem 1.25rem 0 0;padding:.3rem .7rem;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.testbtn:hover,.testbtn[aria-expanded="true"]{border-color:var(--ink)}
+.badge[hidden]{display:none}
+.badge{display:inline-block;margin-left:.45rem;font-size:.75rem;font-weight:700;padding:0 .45rem;border-radius:999px;background:var(--done-soft);color:var(--done);vertical-align:2px}
+.dtag{display:inline-block;margin-left:.45rem;font-size:.72rem;font-weight:700;padding:0 .45rem;border-radius:999px;border:1.5px solid var(--line);color:var(--muted);vertical-align:2px;white-space:nowrap}
+.dtag.l1{border-color:var(--l1);color:var(--l1)} .dtag.l2{border-color:var(--l2);color:var(--l2)} .dtag.l3{border-color:var(--l3);color:var(--l3)}
+.quiz{grid-column:1/-1;margin:.2rem 1.25rem .8rem 3.5rem;padding:1rem 1.1rem;border-radius:10px;background:var(--paper);border:1.5px solid var(--line)}
+.quiz[hidden]{display:none}
+.qdel{margin:0 0 .7rem;font-size:.88rem;font-weight:700;padding:.35rem .7rem;border-radius:8px;border-left:3px solid var(--line);background:var(--surface);display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.qdel.l1{border-left-color:var(--l1)} .qdel.l2{border-left-color:var(--l2)} .qdel.l3{border-left-color:var(--l3)}
+.qdel .qn{font-weight:400;color:var(--muted)}
+.qtext{margin:0 0 .8rem;font-weight:700}
+.opts{display:grid;gap:.45rem}
+.opt{font:inherit;text-align:left;padding:.55rem .8rem;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;line-height:1.4}
+.opt:hover{border-color:var(--muted)}
+.opt.right{border-color:var(--done);background:var(--done-soft)}
+.opt.wrong{border-color:#C2412D;opacity:.75;text-decoration:line-through}
+.btn.primary{background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:700}
+textarea.notes{display:block;width:100%;font:inherit;font-size:.95rem;padding:.5rem .65rem;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);resize:vertical}
+.fb{margin:.7rem 0 0;font-weight:700}
+.fb:empty{display:none}
+.fb.ok{color:var(--done)} .fb.no{color:#C2412D}
+:root[data-theme="dark"] .fb.no,:root[data-theme="dark"] .opt.wrong{color:#F08A78;border-color:#F08A78}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fb.no,:root:not([data-theme="light"]) .opt.wrong{color:#F08A78;border-color:#F08A78}}
+.qactions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.qactions .btn{font-size:.88rem;padding:.35rem .75rem}
+.sol{margin-top:.8rem;padding:.75rem .9rem;border-left:3px solid var(--done);background:var(--surface);border-radius:0 8px 8px 0}
+.sol[hidden]{display:none}
+.sol p{margin:0 0 .5rem}
+ul.keys{list-style:none;margin:0 0 .8rem;padding:0;display:grid;gap:.25rem}
+ul.keys label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;padding:.2rem 0}
+ul.keys input{width:1.1rem;height:1.1rem;margin:.2rem 0 0;flex:none;accent-color:var(--done)}
+
+.savebox{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;margin-top:1rem}
+.savebox summary{font-size:1rem;color:var(--ink)}
+.savebody{padding:0 1.25rem 1.1rem}
+.savebody p{margin:.2rem 0 .8rem;max-width:40rem}
+.coderow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.9rem}
+.codeout{font:700 1.05rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;padding:.55rem .75rem;border:1.5px dashed var(--done);border-radius:8px;background:var(--paper);user-select:all;word-break:break-all}
+.coderow input{font:inherit;padding:.45rem .65rem;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:19rem;max-width:100%;text-transform:uppercase}
+.savemsg{font-weight:700;font-size:.92rem}
+.lvfilter{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.lvfilter button{font:inherit;font-size:.9rem;padding:.4rem .85rem;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.lvfilter button+button{border-left:1.5px solid var(--line)}
+.lvfilter button[aria-pressed="true"]{background:var(--ink);color:var(--surface);font-weight:700}
+.delstat{display:flex;flex-wrap:wrap;gap:.4rem .6rem;margin:.9rem 0 0;font-size:.88rem}
+.printname{display:none;font-size:1rem;margin-top:.3rem}
+@media (max-width:560px){
+  .bar{height:64px} .seg span{display:none}
+  .wrap{padding-top:1.25rem}
+  .quiz{margin-left:1rem;margin-right:1rem}.testbtn{margin-right:.75rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  .testbtn,.quiz,.savebox,.badge{display:none!important}
+  body{background:#fff;color:#000;font-size:11pt}
+  .tools,.name input,details,.seg span,.mapnote,.intro{display:none!important}
+  .theme,.map{break-inside:avoid;border-color:#999}
+  .hide-done .goal.is-done,.hide-done .theme.complete{display:block}
+  .printname{display:block!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+<noscript><div style="margin:0 0 1.25rem;padding:1rem 1.2rem;border:2px solid #C2412D;border-radius:12px;background:#FFF4F1;color:#5A1A0E;font-weight:700;line-height:1.5">Skjemaet virker ikke i denne visningen. Trykk «Last ned» over, åpne filen du lastet ned, og bruk den derfra.</div></noscript>
+  <header>
+    <div>
+      <p class="course">Norsk (NOR1269 / NOR1272) · Muntlig eksamen</p>
+      <h1>Hvordan ligger du an?</h1>
+      <p class="printname" id="printname"></p>
+    </div>
+    <div class="name">
+      <label for="navn">Navnet ditt</label>
+      <input id="navn" type="text" autocomplete="name" placeholder="Skriv navnet ditt">
+    </div>
+  </header>
+
+  <section class="map" aria-labelledby="maptitle">
+    <h2 id="maptitle" style="position:absolute;left:-9999px">Pensumkartet</h2>
+    <div class="score">
+      <span class="big" id="pct">0 %</span>
+      <p id="scoretext">av pensum har du krysset av at du kan.</p>
+    </div>
+    <div class="bar" id="bar" role="list"></div>
+    <div class="delstat" id="delstat"></div>
+    <p class="mapnote">Hver blokk er et tema. Jo bredere blokken er, jo større del av pensum er temaet. Blokken fylles opp når du krysser av. Trykk på en blokk for å hoppe til temaet.</p>
+  </section>
+
+  <div class="tools">
+    <label class="toggle"><input type="checkbox" id="hide"> Vis bare det jeg mangler</label>
+    <div class="lvfilter" role="group" aria-label="Vis delmål på nivå"><button type="button" data-lv="0" aria-pressed="true">Alle</button><button type="button" data-lv="1" aria-pressed="false">Kunne</button><button type="button" data-lv="2" aria-pressed="false">Forklare</button><button type="button" data-lv="3" aria-pressed="false">Drøfte</button></div>
+    <span class="spacer"></span>
+    <button class="btn" id="print" type="button">Skriv ut</button>
+    <button class="btn" id="reset" type="button">Nullstill</button>
+  </div>
+  <p class="intro">Kryss av når du føler deg trygg på et delmål – altså at du kunne forklart det for sensor uten notater. Usikker? Trykk «Test deg» og prøv først. Delmålene er merket <b>Kunne</b>, <b>Forklare</b> eller <b>Drøfte</b>. På muntlig eksamen trenger du alle tre, og det er særlig det å forklare sammenhenger og drøfte som gir høy karakter.</p>
+  <details class="savebox" id="savebox">
+    <summary>Lagre fremgangen eller fortsett på en annen enhet</summary>
+    <div class="savebody">
+      <p>Avkrysningene lagres automatisk i denne nettleseren, så du kan lukke siden og fortsette senere. Bytter du PC, nettbrett eller nettleser – eller tømmer nettleserloggen – trenger du koden under. Ta bilde av den eller skriv den ned.</p>
+      <div class="coderow"><span class="codeout" id="codeout"></span><button class="btn" type="button" id="copy">Kopier koden</button><span class="savemsg" id="copymsg" aria-live="polite"></span></div>
+      <label for="codein" style="display:block;font-size:.9rem;color:var(--muted);margin-bottom:.25rem">Har du en kode fra før? Lim den inn her:</label>
+      <div class="coderow"><input id="codein" type="text" autocomplete="off" spellcheck="false" placeholder="F.eks. A1B2-C3D4-…"><button class="btn" type="button" id="load">Hent fremgang</button><span class="savemsg" id="loadmsg" aria-live="polite"></span></div>
+    </div>
+  </details>
+
+  <div id="themes"></div>
+  <div class="empty"><h3>Alt er krysset av</h3><p style="margin:.4rem 0 0">Slå av «Vis bare det jeg mangler» for å se hele listen igjen.</p></div>
+
+  <footer>
+    <p>Temaene og delmålene bygger på kompetansemålene i læreplanen for norsk og på «Grip teksten» Vg2 og Vg3. Sjekk alltid eksamensinformasjonen fra fylket ditt.</p>
+    <p>Bredden på blokkene er et anslag over hvor stor del av pensum hvert tema utgjør. Avkrysningene lagres i denne nettleseren. Bruk lagringskoden for å ta dem med til en annen enhet.</p>
+  </footer>
+</div>
+<script>
+const SUBJ = {"key": "nor-avkrysning-v1", "prefix": "R", "qlang": "nb"};
+const THEMES = [{"id": "tidlig", "navn": "Litteraturhistorie fra norrøn tid til romantikken", "kort": "Norrøn tid – romantikk", "w": 12, "bok": "Grip teksten – kapitlene om norrøn litteratur, opplysningstiden og romantikken", "sp": ["Hvorfor ble sagaene skrevet ned på Island?", "Hva er en satire?", "Hvem var Henrik Wergeland?", "Hvorfor var folkeeventyrene viktige for språket?"], "mal": [["Kjenne til norrøn litteratur: eddadikt og sagaer", 1, [["m", "Hva kjennetegner ættesagaene (islendingesagaene)?", "En nøktern fortellerstil med lite direkte om følelser, og konflikter om ære og hevn mellom slekter.", ["Lange beskrivelser av følelser og natur.", "Rim og fast versemål i hele teksten.", "Humoristiske fortellinger om dyr."], "Personene karakteriseres mest indirekte, gjennom det de sier og gjør."], ["m", "Hvilket eddadikt gir råd om hvordan man bør leve?", "Håvamål", ["Voluspå", "Heimskringla", "Kongespeilet"], "Voluspå handler om verdens skapelse og undergang. Heimskringla er Snorres kongesagaer."], ["o", "Hva kjennetegner norrøn litteratur? Gi eksempler på verk.", ["Muntlig tradisjon, skrevet ned på Island på 1200-tallet", "Eddadikt (Håvamål, Voluspå) og skaldekvad", "Ættesagaer (for eksempel Njåls saga) og kongesagaer (Snorres Heimskringla)", "Verdier: ære, hevn, skjebne", "Nøktern stil og indirekte karakteristikk"]]]], ["Forklare opplysningstiden i litteraturen", 1, [["m", "Hvem skrev komedien «Jeppe på Bjerget»?", "Ludvig Holberg", ["Henrik Wergeland", "Henrik Ibsen", "Petter Dass"], "Holberg ble født i Bergen og er opplysningstidens store forfatter i Danmark-Norge."], ["o", "Hva kjennetegner litteraturen i opplysningstiden?", ["1700-tallet: fornuft og folkeopplysning", "Satire og komedie som skulle oppdra leseren", "Holberg: «Jeppe på Bjerget», «Erasmus Montanus»", "Johan Herman Wessel: «Kierlighed uden Strømper»"]]]], ["Forklare romantikken og nasjonalromantikken", 1, [["m", "Hva er Asbjørnsen og Moe kjent for?", "De samlet inn og ga ut norske folkeeventyr.", ["De skrev Grunnloven.", "De laget landsmålet.", "De skrev de første romanene på norsk."], "Eventyrene ble viktige for nasjonsbyggingen og for fornorskingen av skriftspråket."], ["o", "Hva kjennetegner romantikken og nasjonalromantikken? Bruk eksempler.", ["Følelser, fantasi, natur og fortiden", "Nasjonalromantikk: det typisk norske og bondekulturen", "Wergeland og Welhaven", "Folkeeventyr (Asbjørnsen og Moe) og folkeviser", "«Brudeferden i Hardanger» og Ivar Aasen"]]]], ["Sammenligne opplysningstiden og romantikken", 2, [["m", "Hvilken påstand stemmer?", "Opplysningstiden satte fornuften høyest, mens romantikken satte følelser og fantasi høyest.", ["Begge periodene satte følelsene høyest.", "Romantikken kom før opplysningstiden.", "Opplysningstiden var mest opptatt av eventyr og folkeviser."], "Romantikken kom som en reaksjon på at opplysningstiden var for opptatt av fornuft og regler."], ["o", "Sammenlign opplysningstiden og romantikken. Hvorfor kom romantikken som en reaksjon?", ["Opplysningstiden: fornuft, regler, nytte", "Romantikken: følelser, fantasi, det mystiske og naturen", "Ulike menneskesyn", "Et teksteksempel fra hver", "Hvorfor reaksjonen kom"]]]], ["Drøfte hvordan nasjonalromantikken bidro til nasjonsbyggingen", 3, [["m", "Hvorfor ble nasjonalromantikken så viktig i Norge?", "Etter 1814 trengte Norge en egen nasjonal identitet, og kunstnerne fant den i bondekulturen og naturen.", ["Fordi Norge var en stormakt.", "Fordi alle nordmenn bodde i byer.", "Fordi Danmark forbød norsk kunst."], "Eventyr, folkeviser, malerier og Aasens språkarbeid skulle vise at Norge hadde sin egen kultur."], ["o", "Drøft: Hvilken betydning hadde nasjonalromantikken for at Norge ble en egen nasjon?", ["Behovet for identitet etter 1814", "Eventyr, folkeviser, språk og malerier", "Et idealisert bilde av bondekulturen", "Kritikk: samer, byfolk og fattige ble holdt utenfor", "En begrunnet konklusjon"]]]]]}, {"id": "realisme", "navn": "Realisme, naturalisme og nyromantikk", "kort": "Realisme", "w": 12, "bok": "Grip teksten – kapitlene om realismen, naturalismen og nyromantikken", "sp": ["Hvorfor var Georg Brandes viktig?", "Hva er «dukkehjemmet» et symbol på?", "Hva menes med at Hamsun skrev om det ubevisste sjelelivet?", "Hva er forskjellen på hvordan Ibsen og Skram skildrer kvinner?"], "mal": [["Forklare hva som kjennetegner realismen", 1, [["m", "Hva ville de realistiske forfatterne gjøre med litteraturen?", "Sette problemer under debatt og skildre samfunnet slik det faktisk var.", ["Skrive eventyr fra fortiden.", "Unngå alt som var politisk.", "Skrive bare dikt med rim."], "Uttrykket «sette problemer under debatt» kommer fra den danske kritikeren Georg Brandes."], ["o", "Hva kjennetegner realismen? Nevn forfattere og verk.", ["Ca. 1870–1890", "«Sette problemer under debatt» (Brandes)", "Tema: kvinners stilling, dobbeltmoral, kirken, klasseforskjeller", "De fire store: Ibsen, Bjørnson, Kielland og Lie", "«Et dukkehjem» (1879) som eksempel"]]]], ["Kjenne til Ibsens «Et dukkehjem»", 1, [["m", "Hvordan slutter «Et dukkehjem»?", "Nora forlater mannen og barna og går ut døra.", ["Nora og Helmer blir lykkelige sammen.", "Nora dør.", "Helmer forlater Nora."], "Slutten sjokkerte publikum i 1879. Ibsen ble presset til å skrive en annen slutt for en tysk oppsetning."], ["o", "Hva handler «Et dukkehjem» om, og hvorfor skapte stykket debatt?", ["Nora og Helmer, og lånet med den forfalskede underskriften", "Krogstad og brevet", "Nora blir behandlet som en dukke", "Slutten: Nora går fra mann og barn", "Debatt om ekteskapet og kvinners rettigheter"]]]], ["Forklare forskjellen på realisme og naturalisme", 2, [["m", "Hva var typisk for naturalismen?", "Mennesket ble skildret som et produkt av arv og miljø, ofte med detaljerte og ubehagelige skildringer.", ["Mennesket kunne alltid velge fritt og ble alltid lykkelig.", "Handlingen foregikk i en fantasiverden.", "Tekstene var korte dikt om naturen."], "Naturalistene var påvirket av Darwin. Amalie Skram er den store naturalisten i Norge."], ["o", "Forklar forskjellen på realisme og naturalisme.", ["Naturalisme: arv og miljø styrer mennesket (determinisme)", "Påvirket av Darwin og naturvitenskapen", "Mer ubehagelige og tabubelagte tema enn realismen", "Mindre håp om forandring", "Amalie Skram og Kristiania-bohemen (Hans Jæger, Christian Krohg)"]]]], ["Forklare nyromantikken", 2, [["m", "Hvem skrev romanen «Sult» (1890)?", "Knut Hamsun", ["Amalie Skram", "Sigrid Undset", "Arne Garborg"], "«Sult» skildrer det indre livet til en sulten forfatter i Kristiania og regnes som et vendepunkt."], ["o", "Hva kjennetegner nyromantikken, og hvorfor kom den?", ["1890-årene, som reaksjon mot realismen", "Sjelelivet, det ubevisste, stemninger", "Hamsun: «Sult», «Pan»", "Edvard Munch: «Skrik»", "Individet og det indre i stedet for samfunnsdebatt"]]]], ["Sammenligne tekster fra ulike epoker", 3, [["m", "Hva er en god måte å sammenligne to tekster fra ulike epoker på?", "Finne et felles tema og vise hvordan tekstene behandler det ulikt, og hvorfor.", ["Gjenfortelle begge tekstene hver for seg.", "Telle hvor mange sider de har.", "Si hvilken du liker best."], "Ved å knytte forskjellene til epokene viser du at du forstår sammenhengen mellom tekst og tid."], ["o", "Velg to tekster fra ulike epoker. Sammenlign tema, form og hvordan de speiler tiden de ble skrevet i.", ["Et felles tema", "Likheter og forskjeller i form og virkemidler", "Kobling til epokene", "Sitater eller konkrete eksempler", "En konklusjon"]]]]]}, {"id": "modernisme", "navn": "Modernisme og samtidslitteratur", "kort": "Modernisme", "w": 12, "bok": "Grip teksten – kapitlene om modernismen, etterkrigslitteraturen og samtidslitteraturen", "sp": ["Hvorfor kalles modernismen et brudd med tradisjonen?", "Hva er bevissthetsstrøm?", "Hva er autofiksjon?", "Hvordan speiler litteraturen samfunnet i dag?"], "mal": [["Forklare hva modernisme er", 1, [["m", "Hva kjennetegner modernistisk lyrikk?", "Fri form uten fast rim og rytme, og ofte uvanlige bilder som leseren må tolke selv.", ["Fast rim og rytme i alle strofer.", "Enkle fortellinger om bondelivet.", "Lange forklaringer av hva diktet betyr."], "Modernistene brøt med tradisjonen og prøvde nye måter å uttrykke seg på."], ["o", "Hva kjennetegner modernismen i litteraturen? Gi eksempler.", ["Brudd med tradisjonen", "Fri vers, fragmenter og uvanlige bilder", "Indre monolog og bevissthetsstrøm", "Tema: fremmedgjøring, angst, by og teknologi", "Rolf Jacobsen og Tarjei Vesaas"]]]], ["Kjenne til mellomkrigstiden og etterkrigslitteraturen", 1, [["m", "Hvem fikk nobelprisen i litteratur i 1928 og skrev «Kristin Lavransdatter»?", "Sigrid Undset", ["Cora Sandel", "Amalie Skram", "Herbjørg Wassmo"], "«Kristin Lavransdatter» foregår i middelalderen."], ["o", "Hvilke tema var viktige i litteraturen i mellomkrigstiden og etter andre verdenskrig?", ["Mellomkrigstiden: sosiale forhold og psykologi (Cora Sandel, Sigurd Hoel)", "Krigen og etterkrigstiden: krigsopplevelser og atomtrussel", "Modernismen slår gjennom (Vesaas)", "1970-tallet: politisk litteratur og kvinnelitteratur"]]]], ["Forklare trekk ved samtidslitteraturen", 2, [["m", "Hva betyr autofiksjon?", "Litteratur der forfatteren blander sitt eget liv og fiksjon, slik at grensen blir uklar.", ["Litteratur skrevet av en datamaskin.", "Fortellinger om biler.", "Faktabøker om forfattere."], "Karl Ove Knausgårds «Min kamp» er det mest kjente norske eksempelet."], ["o", "Hva kjennetegner norsk samtidslitteratur? Gi eksempler på forfattere.", ["Mangfold av stemmer og sjangre", "Autofiksjon (Knausgård)", "Jon Fosse, nobelprisvinner 2023", "Flerkulturelle stemmer (Zeshan Shakar, Maria Navarro Skaranger)", "Tema som identitet, familie og utenforskap"]]]], ["Kjenne til samisk litteratur og andre stemmer i norsk litteratur", 2, [["m", "Hvem skrev «Muitalus sámiid birra» (1910), den første boka skrevet på samisk av en samisk forfatter?", "Johan Turi", ["Nils-Aslak Valkeapää", "Ivar Aasen", "Mari Boine"], "Nils-Aslak Valkeapää fikk Nordisk råds litteraturpris i 1991 for «Solen, min far»."], ["o", "Hvorfor er det viktig at litteraturen viser stemmer fra ulike grupper i samfunnet?", ["Samisk litteratur (Johan Turi, Nils-Aslak Valkeapää)", "Litteratur om minoriteter og innvandrere", "Litteraturen kan gi innsikt i andres liv", "Hvem som får fortelle, påvirker hvilket bilde vi får av samfunnet", "Et konkret teksteksempel"]]]], ["Analysere og tolke en moderne tekst", 3, [["m", "Hvorfor må leseren ofte tolke mer selv i modernistiske tekster?", "Fordi tekstene bruker uvanlige bilder, brudd og åpne slutter i stedet for å forklare alt.", ["Fordi modernistene skrev på latin.", "Fordi tekstene alltid er svært lange.", "Fordi forfatterne ikke visste hva de skrev om."], "Åpenheten er et virkemiddel: leseren blir en medskaper av meningen."], ["o", "Velg et modernistisk dikt eller en moderne tekst du kjenner. Hva handler det om, og hvordan bruker teksten språklige bilder?", ["Kort om innholdet", "Språklige bilder og andre virkemidler med eksempler", "Hva virkemidlene gjør med teksten", "Tolkning av tema", "Hvorfor teksten er modernistisk"]]]]]}, {"id": "analyse", "navn": "Tekstanalyse og virkemidler", "kort": "Analyse", "w": 14, "bok": "Grip teksten – kapitlene om analyse av skjønnlitteratur og virkemidler", "sp": ["Hvorfor tror du forfatteren valgte en åpen slutt?", "Hva er forskjellen på en jeg-forteller og en allvitende forteller?", "Hvilken effekt har gjentakelsene i teksten?", "Hvordan ville teksten vært hvis den ble fortalt fra en annen persons synsvinkel?"], "mal": [["Bruke en analysemodell: tema, budskap, komposisjon og synsvinkel", 1, [["m", "Hva er forskjellen på tema og budskap i en tekst?", "Tema er hva teksten handler om. Budskapet er hva forfatteren vil si om temaet.", ["Det er det samme.", "Tema er tittelen, budskapet er handlingen.", "Tema er hovedpersonen, budskapet er slutten."], "Tema kan være «ensomhet». Budskapet kan være «ensomhet kan ramme hvem som helst, også dem som virker vellykket»."], ["o", "Hvordan går du fram når du analyserer en novelle?", ["Kort om handlingen", "Personer og karakteristikk (direkte og indirekte)", "Komposisjon: in medias res, kronologi, tilbakeblikk, vendepunkt, åpen slutt", "Forteller og synsvinkel", "Virkemidler, tema og budskap"]]]], ["Kjenne igjen og forklare språklige virkemidler", 1, [["m", "«Hun var et lys i mørket.» Hvilket virkemiddel er dette?", "Metafor", ["Sammenligning", "Besjeling", "Allitterasjon"], "Det er en metafor fordi det ikke står «som». «Hun var som et lys i mørket» ville vært en sammenligning."], ["m", "«Vinden hvisket i trærne.» Hvilket virkemiddel er dette?", "Besjeling", ["Kontrast", "Allitterasjon", "Overdrivelse"], "Vinden får en menneskelig egenskap – den hvisker."], ["o", "Forklar fem språklige virkemidler med eksempler, og si hvilken effekt de har.", ["Metafor og sammenligning", "Besjeling", "Gjentakelse og kontrast", "Symbol", "Effekten: forsterke, skape stemning, gi bilder"]]]], ["Kjenne til sjangrene novelle, roman, lyrikk og drama", 1, [["m", "Hva kjennetegner en novelle?", "En kort fortelling som ofte starter rett i handlingen, har få personer og en åpen slutt.", ["En lang fortelling med mange personer og sidehandlinger.", "En tekst skrevet i vers.", "En tekst som bare består av replikker."], "Romanen er lengre, med flere personer og sidehandlinger."], ["o", "Hva er forskjellen på en novelle og en roman? Og hva kjennetegner drama og lyrikk?", ["Novelle: kort, få personer, in medias res, ofte åpen slutt", "Roman: lang, flere personer og handlinger", "Drama: replikker og sceneanvisninger, skrevet for å framføres", "Lyrikk: konsentrert språk, bilder, rytme", "Et eksempel på hver"]]]], ["Tolke en tekst og begrunne tolkningen med eksempler", 2, [["m", "Hva er et symbol i en litterær tekst?", "Noe konkret som står for noe mer, for eksempel at en stengt dør står for ensomhet.", ["Et ord som rimer.", "Navnet på forfatteren.", "En overskrift."], "Symboler gir teksten flere lag og må tolkes."], ["o", "Hvordan begrunner du en tolkning av en tekst?", ["Si hva du mener teksten handler om (påstand)", "Vis til et sitat eller et konkret eksempel", "Forklar hvordan eksempelet støtter tolkningen", "Knytt det til virkemidler", "Vis at det finnes flere mulige tolkninger"]]]], ["Sammenligne to tekster med et felles tema", 3, [["m", "Hva gjør en sammenligning sterk?", "Du viser både likheter og forskjeller og forklarer hva forskjellene betyr.", ["Du gjenforteller tekstene etter hverandre.", "Du bare lister opp likheter.", "Du skriver mest om forfatternes liv."], "En god sammenligning er bygd rundt et poeng – ikke rundt hver tekst for seg."], ["o", "Sammenlign to tekster som handler om samme tema, for eksempel kjærlighet, utenforskap eller identitet.", ["Det felles temaet", "Forskjeller i sjanger, form og epoke", "Virkemidler med eksempler", "Hvordan tiden preger tekstene", "En konklusjon"]]]]]}, {"id": "sakprosa", "navn": "Sakprosa, retorikk og argumentasjon", "kort": "Retorikk", "w": 12, "bok": "Grip teksten – kapitlene om sakprosa og retorikk", "sp": ["Hvorfor er etos viktig for en politiker?", "Hva er forskjellen på å informere og å overtale?", "Hva er en hersketeknikk? Gi et eksempel.", "Hvordan kan bilder fungere som argumenter?"], "mal": [["Forklare appellformene etos, patos og logos", 1, [["m", "En reklame viser en kjent lege som anbefaler en tannkrem. Hvilken appellform bruker reklamen mest?", "Etos", ["Patos", "Logos", "Kairos"], "Etos handler om troverdighet. Legen skal gjøre at vi stoler på produktet."], ["o", "Forklar etos, patos og logos med eksempler fra reklame eller politikk.", ["Etos: troverdighet", "Patos: følelser", "Logos: fakta og fornuft", "Et eksempel på hver", "Hvorfor gode talere bruker alle tre"]]]], ["Kjenne til sakprosasjangre som kronikk, leserinnlegg, artikkel og essay", 1, [["m", "Hva kjennetegner et essay?", "En personlig og undrende tekst der forfatteren reflekterer over et tema fra flere sider.", ["En kort nyhetsmelding.", "En tekst med bare fakta og tall.", "En bruksanvisning."], "Essayet undrer seg og trenger ikke en klar konklusjon. Kronikken og leserinnlegget argumenterer for et standpunkt."], ["o", "Hva er forskjellen på en kronikk, et leserinnlegg og et essay?", ["Kronikk: lengre argumenterende tekst, ofte av en fagperson", "Leserinnlegg: kortere meningstekst fra en leser", "Essay: personlig og undrende", "Hvem som skriver, og for hvem", "Et eksempel"]]]], ["Analysere argumentasjon og finne argumentasjonsfeil", 2, [["m", "Hva er et stråmannsargument?", "Å vri på motpartens syn slik at det blir lettere å angripe.", ["Å bruke statistikk.", "Å vise til en ekspert.", "Å være enig med motparten."], "Eksempel: «Du vil ha mindre bilkjøring? Så du vil at folk ikke skal komme seg på jobb?»"], ["m", "Hva er et personangrep (ad hominem)?", "Å angripe personen i stedet for saken.", ["Å vise til forskning.", "Å bruke et eksempel.", "Å oppsummere argumentene."], "Personangrep er usaklig argumentasjon fordi det ikke svarer på selve argumentet."], ["o", "Hvordan analyserer du en argumenterende tekst?", ["Avsender, mottaker, formål og situasjon", "Hovedpåstand og argumenter", "Appellformer", "Motargumenter, og hvordan de møtes", "Saklig eller usaklig argumentasjon, og din vurdering"]]]], ["Forklare den retoriske situasjonen", 2, [["m", "Hva betyr kairos i retorikken?", "Å si det rette på rett tidspunkt, slik at budskapet passer situasjonen.", ["Å bruke mange fremmedord.", "Å snakke så lenge som mulig.", "Å bare bruke tall."], "En tale om trafikksikkerhet rett etter en ulykke kan for eksempel treffe sterkere."], ["o", "Hva er en retorisk situasjon? Bruk et eksempel.", ["Avsender og mottaker", "Formål", "Kanal og sjanger", "Tid og sted (kairos)", "Hvordan situasjonen påvirker hva som er lurt å si"]]]], ["Vurdere en sakprosatekst kritisk", 3, [["m", "Hva betyr det å vurdere en tekst kritisk?", "Å forklare hvordan den prøver å overbevise, og vurdere om det er saklig og virkningsfullt.", ["Å si at teksten er dårlig.", "Å bare oppsummere innholdet.", "Å telle antall argumenter."], "Kritisk betyr ikke negativ – det betyr at du vurderer på et begrunnet grunnlag."], ["o", "Velg en tale eller en reklame. Analyser hvordan avsenderen prøver å overbevise, og vurder om det virker.", ["Den retoriske situasjonen", "Appellformer med eksempler", "Språklige virkemidler", "Saklig eller usaklig", "En begrunnet vurdering"]]]]]}, {"id": "sprakhistorie", "navn": "Språkhistorie", "kort": "Språk­historie", "w": 12, "bok": "Grip teksten – kapitlene om norsk språkhistorie", "sp": ["Hva er forskjellen på talespråk og skriftspråk i Norge?", "Hvorfor finnes det så mange lavtyske lånord i norsk?", "Hva var jamstillingsvedtaket?", "Hvorfor heter det nynorsk og bokmål?"], "mal": [["Kjenne til utviklingen fra urnordisk til norrønt", 1, [["m", "Hvilken skrift brukte man i Norden før det latinske alfabetet?", "Runer", ["Kyrillisk skrift", "Hieroglyfer", "Kileskrift"], "Den eldre futharken hadde 24 tegn. Den yngre futharken fra vikingtiden hadde 16."], ["o", "Forklar hvordan språket i Norden utviklet seg fra urnordisk til norrønt.", ["Indoeuropeisk og germansk opphav", "Urnordisk (ca. 200–700) og eldre futhark", "Norrønt (ca. 700–1350) og yngre futhark", "Det latinske alfabetet kom med kristendommen", "Fire kasus og mange bøyningsformer"]]]], ["Forklare språkendringene i middelalderen og dansketiden", 1, [["m", "Hvorfor ble dansk skriftspråket i Norge?", "Fordi Norge var i union med Danmark, og reformasjonen førte til at Bibelen og kirkens tekster kom på dansk.", ["Fordi nordmenn sluttet å snakke norsk.", "Fordi Sverige bestemte det.", "Fordi norsk ikke hadde noen bokstaver."], "Dansk var skriftspråket i rundt 400 år, men folk fortsatte å snakke norske dialekter."], ["o", "Hvordan endret norsk språk seg i middelalderen og dansketiden?", ["Svartedauden (1349): mange skrivekyndige døde", "Bøyningssystemet ble forenklet (kasus forsvant)", "Mange lavtyske lånord fra Hansaen", "Union med Danmark og reformasjonen (1537): dansk skriftspråk", "Dialektene levde videre i talen"]]]], ["Forklare hvordan nynorsk og bokmål oppsto", 1, [["m", "Hvem laget landsmålet, som ble til nynorsk?", "Ivar Aasen", ["Knud Knudsen", "Henrik Wergeland", "Bjørnstjerne Bjørnson"], "Knud Knudsen arbeidet for en gradvis fornorsking av dansk, og det ble til riksmål og senere bokmål."], ["o", "Forklar hvorfor Norge har to skriftspråk.", ["Etter 1814 ønsket mange et eget norsk språk", "Ivar Aasen: landsmål bygd på dialektene", "Knud Knudsen: gradvis fornorsking av dansk (riksmål)", "Jamstillingsvedtaket (1885)", "Navnene nynorsk og bokmål (1929) og senere reformer"]]]], ["Forklare språkreformene på 1900-tallet og samnorsk", 2, [["m", "Hva var samnorskpolitikken?", "Et mål om å slå sammen bokmål og nynorsk til ett felles skriftspråk.", ["En plan om å innføre svensk i Norge.", "En lov om at alle skal skrive dialekt.", "Et forbud mot nynorsk."], "Samnorsk-målet ble offisielt oppgitt i 2002."], ["o", "Hva var samnorsk, og hvorfor lyktes det ikke?", ["Reformene i 1907, 1917 og 1938", "Målet om ett felles skriftspråk", "Motstand: foreldreaksjonen mot samnorsk og riksmålsbevegelsen", "Samnorsk ble oppgitt (2002)", "Hvilke spor reformene har satt"]]]], ["Drøfte om Norge fortsatt bør ha to skriftspråk", 3, [["m", "Hva er hovedsaken i språkloven fra 2022?", "Den slår fast at bokmål og nynorsk er likeverdige skriftspråk, og at offentlige organer har ansvar for å bruke og utvikle norsk.", ["Den avskaffer nynorsk.", "Den gjør engelsk til offisielt språk.", "Den sier at alle må skrive dialekt."], "Språkloven sier også at samisk er urfolksspråk, og den gir kvensk, romani og romanes og norsk tegnspråk et særskilt vern."], ["o", "Drøft: Er det fortsatt fornuftig at Norge har to skriftspråk?", ["Argumenter for: dialektene, mangfold, identitet, kulturarv", "Argumenter mot: kostnader og sidemål", "Språkloven (2022)", "Hvem som bruker nynorsk i dag", "En begrunnet konklusjon"]]]]]}, {"id": "sprakidag", "navn": "Språksituasjonen i Norge i dag", "kort": "Språk i dag", "w": 12, "bok": "Grip teksten – kapitlene om dialekter, flerspråklighet og språklig mangfold", "sp": ["Hva er en sosiolekt?", "Hvorfor har noen dialekter høyere status enn andre?", "Hva er kodeveksling?", "Hvordan kan språk være en del av identiteten?"], "mal": [["Forklare dialekter og hvorfor vi har så mange", 1, [["m", "Hvilke fire hovedgrupper deler man ofte norske dialekter inn i?", "Nordnorsk, trøndersk, vestnorsk og østnorsk", ["Bokmål, nynorsk, riksmål og høgnorsk", "Bymål, bygdemål, sosiolekt og multietnolekt", "Sørsamisk, nordsamisk, lulesamisk og kvensk"], "Grensene mellom gruppene er ikke skarpe, og det finnes mange undergrupper."], ["o", "Hvorfor har Norge så mange ulike dialekter, og hvorfor står de så sterkt?", ["Geografi: fjell og fjorder ga isolerte bygder", "Ingen offisiell talt standard", "Dialekt brukes i alle sammenhenger, også på Stortinget og i NRK", "Dialektutjevning og regionalisering", "Dialekt som identitet"]]]], ["Forklare språkloven og samiske språk", 1, [["m", "Hva sier språkloven (2022) om samisk?", "At samisk er urfolksspråk i Norge.", ["At samisk er et fremmedspråk.", "At samisk ikke har noen status.", "At samisk skal erstatte norsk i Nord-Norge."], "Norsk er hovedspråk, samisk er urfolksspråk, og kvensk, romani og romanes er nasjonale minoritetsspråk. Norsk tegnspråk er likeverdig med norsk."], ["o", "Hvilke språk har offisiell status i Norge, og hvorfor?", ["Norsk (bokmål og nynorsk) som hovedspråk", "Samisk som urfolksspråk", "Kvensk, romani og romanes som nasjonale minoritetsspråk", "Norsk tegnspråk", "Bakgrunnen: fornorskningen og rettigheter"]]]], ["Forklare flerspråklighet og påvirkningen fra engelsk", 2, [["m", "Hva betyr domenetap?", "At norsk slutter å bli brukt på et område, for eksempel i forskning eller næringsliv, fordi engelsk tar over.", ["At et land mister et område i krig.", "At en dialekt forsvinner.", "At et ord får ny betydning."], "Språkrådet er særlig bekymret for domenetap i høyere utdanning og forskning."], ["o", "Hvordan påvirker engelsk norsk språk i dag? Er det et problem?", ["Lånord og kodeveksling", "Domenetap", "Engelsk i spill, film og sosiale medier", "Argumenter for og mot bekymringen", "En begrunnet konklusjon"]]]], ["Forklare multietnolekt og språklig variasjon", 2, [["m", "Hva er en multietnolekt?", "En måte å snakke på som har oppstått der mange med ulik språkbakgrunn bor sammen, for eksempel i deler av Oslo.", ["Et språk som bare brukes i skolen.", "En dialekt fra Vestlandet.", "Et offisielt minoritetsspråk."], "Typiske trekk er lånord og at verbet ikke alltid står på andreplass («i går jeg var på kino»)."], ["o", "Hva er en multietnolekt, og hvilke holdninger finnes til den?", ["Hvor og hvorfor den oppstår", "Kjennetegn: lånord og ordstilling", "Identitet og gruppetilhørighet", "Holdninger: fordommer og stigma", "Språklig kreativitet og endring"]]]], ["Drøfte holdninger til språk og dialekter", 3, [["m", "Hva er kodeveksling?", "Å bytte mellom språk eller språkvarianter i samme samtale.", ["Å skrive en hemmelig kode.", "Å oversette en tekst.", "Å lære et nytt alfabet."], "Mange flerspråklige veksler mellom språk etter situasjon og hvem de snakker med."], ["o", "Drøft: Bør man tilpasse dialekten sin i et jobbintervju eller når man flytter?", ["Dialekt som identitet", "Status og fordommer", "Tilpasning er vanlig og naturlig", "Argumenter for og mot", "En begrunnet konklusjon"]]]]]}, {"id": "muntlig", "navn": "Muntlig presentasjon og eksamensteknikk", "kort": "Muntlig", "w": 10, "bok": "Grip teksten – kapitlene om muntlige presentasjoner", "sp": ["Hvorfor valgte du akkurat disse tekstene?", "Hva er den viktigste forskjellen mellom tekstene?", "Kan teksten tolkes på en annen måte?", "Hvilken epoke hører teksten til, og hvordan ser vi det?"], "mal": [["Lage en tydelig problemstilling", 1, [["m", "Hvilken er den beste problemstillingen for en muntlig presentasjon?", "Hvordan skildres kvinners stilling i «Et dukkehjem» og i en samtidstekst?", ["Henrik Ibsen", "Alt om realismen", "Litteratur"], "En god problemstilling er et avgrenset spørsmål som åpner for analyse og drøfting."], ["o", "Hva kjennetegner en god problemstilling, og hvordan bygger du presentasjonen rundt den?", ["Avgrenset og formulert som et spørsmål", "Åpner for analyse og drøfting", "Innledning presenterer problemstillingen", "Hoveddelen svarer på den", "Avslutningen gir et svar"]]]], ["Bygge opp en presentasjon med innledning, hoveddel og avslutning", 1, [["m", "Hva bør avslutningen i en presentasjon inneholde?", "Et svar på problemstillingen og en kort oppsummering av de viktigste poengene.", ["Helt nye poenger som ikke er nevnt før.", "En liste over kildene og ingenting annet.", "En unnskyldning for at du var nervøs."], "Avslutningen skal binde presentasjonen sammen."], ["o", "Øv på å si innledningen til presentasjonen din høyt. Hva bør den inneholde?", ["Noe som fanger interessen", "Tema og problemstilling", "Hvilke tekster du bruker", "Hvordan du skal gå fram", "Maks 1–2 minutter"]]]], ["Bruke fagbegreper og eksempler fra tekstene", 2, [["m", "Hvilken setning viser best bruk av fagbegreper?", "Forfatteren bruker kontrasten mellom lys og mørke som et symbol på håp og fortvilelse.", ["Teksten er fin og trist.", "Jeg likte teksten godt.", "Den handler om mange ting."], "Navngi virkemiddelet, gi et eksempel og forklar effekten."], ["o", "Forklar et virkemiddel i en tekst du skal presentere – med eksempel og effekt.", ["Navnet på virkemiddelet", "Et sitat eller konkret eksempel", "Effekten", "Koblingen til tema eller budskap"]]]], ["Svare på oppfølgingsspørsmål fra sensor", 2, [["m", "Sensor spør om noe du er usikker på. Hva er lurest?", "Tenke høyt, koble spørsmålet til noe du kan, og være ærlig om det du er usikker på.", ["Si «vet ikke» og vente på neste spørsmål.", "Snakke om noe helt annet.", "Lese opp fra notatene."], "Sensor vil se hvordan du tenker. Et resonnement er bedre enn taushet."], ["o", "Øv: Be noen stille deg tre spørsmål om temaet ditt som du ikke har forberedt. Svar i hele setninger med begrunnelse.", ["Lytt og gjenta eller omformuler spørsmålet", "Svar med påstand, begrunnelse og eksempel", "Koble svaret til poengene dine", "Vær ærlig hvis du er usikker, men resonner"]]]], ["Drøfte og vise selvstendig refleksjon", 3, [["m", "Hva betyr det å drøfte?", "Å se en sak fra flere sider, vurdere argumentene og komme fram til en begrunnet konklusjon.", ["Å gjenfortelle teksten.", "Å bare si sin egen mening.", "Å liste opp fakta."], "Drøfting viser selvstendighet, og det trekker opp karakteren."], ["o", "Drøft: Hvilken av tekstene i presentasjonen din er mest relevant for unge i dag, og hvorfor?", ["Argumenter for hver tekst", "Kobling til samfunnet i dag", "Egen refleksjon", "En begrunnet konklusjon"]]]]]}];
+
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LV = ["Alle","Kunne","Forklare","Drøfte"];
+const LVTXT = ["","Kunne – fakta og begreper du må ha på plass.","Forklare – vis at du forstår hvordan og hvorfor.","Drøfte – se saken fra flere sider og kom fram til en begrunnet mening."];
+const KEY = SUBJ.key;
+const WSUM = THEMES.reduce((a,t) => a + t.w, 0);
+const TH = {}; THEMES.forEach(t => TH[t.id] = t);
+
+let state = { checked:{}, tested:{}, name:"", hide:false, lv:0, qi:{} };
+try { const s = localStorage.getItem(KEY); if (s) state = Object.assign(state, JSON.parse(s)); } catch(e) {}
+if (!state.tested) state.tested = {};
+if (!state.qi) state.qi = {};
+const ALLIDS = []; THEMES.forEach(t => t.mal.forEach((_,i) => ALLIDS.push(t.id+"-"+i)));
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+const bar = document.getElementById("bar");
+const themesEl = document.getElementById("themes");
+
+THEMES.forEach(t => {
+  const seg = document.createElement("button");
+  seg.type = "button"; seg.className = "seg"; seg.setAttribute("role","listitem");
+  seg.style.setProperty("--w", t.w); seg.title = t.navn;
+  seg.innerHTML = `<div class="fill"></div><span>${esc(t.kort)}</span>`;
+  seg.addEventListener("click", () => document.getElementById("t-"+t.id).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto":"smooth", block:"start"}));
+  t.seg = seg; bar.appendChild(seg);
+
+  const sec = document.createElement("section");
+  sec.className = "theme"; sec.id = "t-"+t.id;
+  const pct = Math.round(t.w / WSUM * 100);
+  const lc = [0,0,0,0]; t.mal.forEach(m => lc[m[1]]++);
+  const tags = [`<span class="tag">Ca. ${pct} % av pensum</span>`];
+  [1,2,3].forEach(l => { if (lc[l]) tags.push(`<span class="tag l${l}">${LV[l]}: ${lc[l]}</span>`); });
+  sec.innerHTML = `
+    <div class="thead">
+      <div class="trow"><h2>${esc(t.navn)}</h2><span class="count" aria-live="polite"></span></div>
+      <div class="meta">${tags.join("")}</div>
+      <p class="book">Les mer: ${esc(t.bok)}</p>
+      <div class="minibar"><i></i></div>
+    </div>
+    <ul class="goals">${t.mal.map((m,i) => {
+      const id = t.id+"-"+i, l = m[1];
+      return `<li class="goal" data-id="${id}" data-lv="${l}"><label><input type="checkbox" data-id="${id}"><span>Jeg kan ${esc(m[0].charAt(0).toLowerCase()+m[0].slice(1))}<span class="dtag l${l}">${LV[l]}</span><span class="badge" hidden>Testet</span></span></label><button type="button" class="testbtn" data-test="${id}" aria-expanded="false">Test deg</button><div class="quiz" hidden></div></li>`;
+    }).join("")}</ul>
+    <details><summary>Sensors oppfølgingsspørsmål (${t.sp.length})</summary>
+      <div class="tasks"><p class="hint">Slike spørsmål kan sensor stille. Øv ved å svare høyt – helst med noen som spør deg.</p><ol class="splist" lang="${SUBJ.qlang}">${t.sp.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>
+    </details>`;
+  t.sec = sec; themesEl.appendChild(sec);
+});
+
+themesEl.addEventListener("change", e => {
+  if (!e.target.matches(".goal > label input")) return;
+  const id = e.target.dataset.id;
+  if (e.target.checked) state.checked[id] = true; else delete state.checked[id];
+  save(); render();
+});
+
+function render(){
+  let cover = 0, done = 0, all = 0; const dc = [[0,0],[0,0],[0,0],[0,0]];
+  THEMES.forEach(t => {
+    const n = t.mal.length;
+    const k = t.mal.filter((_,i) => state.checked[t.id+"-"+i]).length;
+    done += k; all += n;
+    const p = k/n;
+    cover += p * t.w / WSUM;
+    t.seg.style.setProperty("--p", p);
+    t.seg.classList.toggle("full", p === 1);
+    t.seg.setAttribute("aria-label", `${t.navn}: ${k} av ${n} delmål krysset av`);
+    t.sec.querySelector(".count").textContent = `${k} av ${n}`;
+    t.sec.querySelector(".minibar i").style.width = (p*100)+"%";
+    t.sec.classList.toggle("complete", p === 1);
+    let vis = 0;
+    t.sec.querySelectorAll(".goal").forEach(li => {
+      const on = !!state.checked[li.dataset.id], l = +li.dataset.lv, lh = state.lv && l !== state.lv;
+      li.classList.toggle("lvhide", !!lh);
+      if (!lh && !(state.hide && on)) vis++;
+      dc[l][0]++; if (on) dc[l][1]++;
+      li.classList.toggle("is-done", on);
+      li.querySelector("label input").checked = on;
+      li.querySelector(".badge").hidden = !state.tested[li.dataset.id];
+    });
+    t.sec.classList.toggle("nogoals", vis === 0 && !!state.lv);
+  });
+  document.getElementById("pct").textContent = Math.round(cover*100) + " %";
+  document.getElementById("delstat").innerHTML = [1,2,3].map(l => `<span class="tag l${l}">${LV[l]}: ${dc[l][1]} av ${dc[l][0]}</span>`).join("");
+  document.querySelectorAll(".lvfilter button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.lv === (state.lv||0))));
+  document.getElementById("scoretext").textContent =
+    `av pensum har du krysset av at du kan. Du har krysset av ${done} av ${all} delmål.`;
+  const app = document.getElementById("app");
+  app.classList.toggle("hide-done", state.hide);
+  app.classList.toggle("all-done", done === all);
+  document.getElementById("hide").checked = state.hide;
+  document.getElementById("codeout").textContent = makeCode();
+  document.getElementById("printname").textContent = state.name ? "Navn: " + state.name : "";
+}
+
+// ---------- Test deg ----------
+const CURRENT = {};
+function splitId(id){ const k = id.lastIndexOf("-"); return [id.slice(0,k), +id.slice(k+1)]; }
+function openQuiz(li, fresh){
+  const id = li.dataset.id, [tid, idx] = splitId(id), goal = TH[tid].mal[idx], qs = goal[2], lvl = goal[1];
+  if (fresh || !CURRENT[id]) {
+    const prev = state.qi[id], i = prev === undefined ? 0 : (prev + 1) % qs.length;
+    state.qi[id] = i; save();
+    const raw = qs[i];
+    if (raw[0] === "m") { const opts = sh([raw[2]].concat(raw[3])); CURRENT[id] = {type:"mc", i, q:raw[1], opts, correct:opts.indexOf(raw[2]), sol:raw[4]||""}; }
+    else CURRENT[id] = {type:"oral", i, q:raw[1], keys:raw[2]};
+  }
+  const q = CURRENT[id], box = li.querySelector(".quiz"), many = qs.length > 1;
+  const head = `<p class="qdel l${lvl}"><span>${q.type==="mc" ? "Kontrollspørsmål" : "Muntlig øving – svar høyt, som om sensor spør deg"}</span><span class="qn">${many ? `Oppgave ${q.i+1} av ${qs.length}` : ""}</span></p>`;
+  const L = `lang="${SUBJ.qlang}"`;
+  const nxt = many ? `<button type="button" class="btn nxt">Ny oppgave</button>` : "";
+  if (q.type === "mc") {
+    box.innerHTML = `${head}<div class="qtext" ${L}>${esc(q.q)}</div>
+      <div class="opts" ${L}>${q.opts.map((o,i) => `<button type="button" class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>
+      <p class="fb" aria-live="polite"></p>
+      <div class="qactions"><button type="button" class="btn rev">Vis løsning</button>${nxt}<button type="button" class="btn cls">Lukk</button></div>
+      <div class="sol" hidden ${L}>${esc(q.sol)}</div>`;
+  } else {
+    box.innerHTML = `${head}<div class="qtext" ${L}>${esc(q.q)}</div>
+      <textarea class="notes" rows="3" aria-label="Stikkord" placeholder="Stikkord (valgfritt). Øv helst på å si svaret høyt – gjerne i 1–2 minutter."></textarea>
+      <div class="qactions"><button type="button" class="btn primary rev">Vis hva et godt svar tar med</button>${nxt}<button type="button" class="btn cls">Lukk</button></div>
+      <div class="sol" hidden><p><b>Et godt svar tar med:</b> Kryss av for det du fikk med.</p>
+        <ul class="keys" ${L}>${q.keys.map(k => `<li><label><input type="checkbox"><span>${esc(k)}</span></label></li>`).join("")}</ul>
+        <button type="button" class="btn primary selfchk">Ferdig – sjekk meg</button></div>
+      <p class="fb" aria-live="polite"></p>`;
+  }
+  box.hidden = false;
+  li.querySelector(".testbtn").setAttribute("aria-expanded","true");
+}
+function feedback(li, ok, msg){
+  const id = li.dataset.id, fb = li.querySelector(".fb");
+  fb.className = "fb " + (ok ? "ok" : "no");
+  if (ok) {
+    state.tested[id] = true; save(); render();
+    const lead = msg || "Riktig!";
+    fb.innerHTML = state.checked[id] ? esc(lead) : `${esc(lead)} Føler du deg trygg på dette? <button type="button" class="btn markdone" style="margin-left:.4rem">Kryss av delmålet</button>`;
+  } else fb.textContent = msg || "Ikke helt. Prøv igjen, eller trykk «Vis løsning».";
+}
+themesEl.addEventListener("click", e => {
+  const tb = e.target.closest(".testbtn");
+  if (tb) { const li = tb.closest(".goal"), box = li.querySelector(".quiz");
+    if (!box.hidden) { box.hidden = true; tb.setAttribute("aria-expanded","false"); } else openQuiz(li, false); return; }
+  const li = e.target.closest(".goal"); if (!li || !e.target.closest(".quiz")) return;
+  const q = CURRENT[li.dataset.id];
+  if (e.target.closest(".opt")) { const b = e.target.closest(".opt"), i = +b.dataset.i;
+    if (i === q.correct) { li.querySelectorAll(".opt").forEach(o => o.disabled = true); b.classList.add("right"); li.querySelector(".sol").hidden = false; feedback(li, true); }
+    else { b.classList.add("wrong"); b.disabled = true; feedback(li, false); }
+  } else if (e.target.closest(".rev")) {
+    li.querySelector(".sol").hidden = false;
+    if (q.type === "mc") li.querySelectorAll(".opt")[q.correct].classList.add("right");
+    else e.target.closest(".rev").hidden = true;
+  } else if (e.target.closest(".selfchk")) {
+    const boxes = li.querySelectorAll("ul.keys input"), n = boxes.length, got = [...boxes].filter(x => x.checked).length, need = Math.ceil(n * 0.6);
+    if (got >= need) feedback(li, true, `Bra! Du fikk med ${got} av ${n} punkter.`);
+    else feedback(li, false, `Du fikk med ${got} av ${n} punkter. Les gjennom det du manglet, og prøv å svare høyt én gang til.`);
+  } else if (e.target.closest(".nxt")) { openQuiz(li, true); li.querySelector(".qtext").scrollIntoView({block:"nearest"});
+  } else if (e.target.closest(".cls")) { li.querySelector(".quiz").hidden = true; li.querySelector(".testbtn").setAttribute("aria-expanded","false"); li.querySelector(".testbtn").focus();
+  } else if (e.target.closest(".markdone")) { state.checked[li.dataset.id] = true; save(); render(); li.querySelector(".fb").textContent = "Krysset av!"; }
+});
+
+// ---------- Lagringskode ----------
+const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+function makeCode(){
+  let n = 0n; ALLIDS.forEach((id,i) => { if (state.checked[id]) n |= 1n << BigInt(i); if (state.tested[id]) n |= 1n << BigInt(i + ALLIDS.length); });
+  let s = ""; const L = Math.ceil(ALLIDS.length*2/5);
+  for (let i = 0; i < L; i++) { s = B32[Number(n & 31n)] + s; n >>= 5n; }
+  let ck = 0; for (const c of s) ck = (ck*7 + B32.indexOf(c)) % 32;
+  s = SUBJ.prefix + s + B32[ck];
+  return s.match(/.{1,4}/g).join("-");
+}
+function readCode(code){
+  let s = code.toUpperCase().replace(/[^0-9A-Z]/g,"").replace(/O/g,"0").replace(/[IL]/g,"1");
+  const L = Math.ceil(ALLIDS.length*2/5);
+  if (s.length !== L + 2 || s[0] !== SUBJ.prefix) return null;
+  const body = s.slice(1, -1); let ck = 0;
+  for (const c of body) { const v = B32.indexOf(c); if (v < 0) return null; ck = (ck*7 + v) % 32; }
+  if (B32[ck] !== s[s.length-1]) return null;
+  let n = 0n; for (const c of body) n = (n << 5n) | BigInt(B32.indexOf(c));
+  const checked = {}, tested = {};
+  ALLIDS.forEach((id,i) => { if ((n >> BigInt(i)) & 1n) checked[id] = true; if ((n >> BigInt(i + ALLIDS.length)) & 1n) tested[id] = true; });
+  return { checked, tested };
+}
+document.getElementById("copy").addEventListener("click", async () => {
+  const code = makeCode(), msg = document.getElementById("copymsg");
+  try { await navigator.clipboard.writeText(code); msg.textContent = "Kopiert!"; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById("codeout")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); msg.textContent = "Koden er markert – kopier den selv."; }
+});
+document.getElementById("load").addEventListener("click", () => {
+  const r = readCode(document.getElementById("codein").value), msg = document.getElementById("loadmsg");
+  if (!r) { msg.textContent = "Koden stemmer ikke. Sjekk at du har skrevet den riktig, og at den er fra dette faget."; return; }
+  const n = Object.keys(r.checked).length;
+  if (Object.keys(state.checked).length && !confirm(`Koden har ${n} avkrysninger. Den erstatter det som er krysset av nå. Vil du fortsette?`)) return;
+  state.checked = r.checked; state.tested = r.tested; save(); render();
+  msg.textContent = `Hentet! ${n} delmål er krysset av.`; document.getElementById("codein").value = "";
+});
+
+const navn = document.getElementById("navn");
+navn.value = state.name || "";
+navn.addEventListener("input", () => { state.name = navn.value; save(); render(); });
+document.getElementById("hide").addEventListener("change", e => { state.hide = e.target.checked; save(); render(); });
+function fitLabels(){ THEMES.forEach(x => x.seg.classList.toggle("narrow", x.seg.offsetWidth < 44)); }
+window.addEventListener("resize", fitLabels);
+document.querySelectorAll(".lvfilter button").forEach(b => b.addEventListener("click", () => { state.lv = +b.dataset.lv; save(); render(); }));
+document.getElementById("print").addEventListener("click", () => window.print());
+document.getElementById("reset").addEventListener("click", () => {
+  if (confirm("Vil du fjerne alle avkrysningene? Dette kan ikke angres.")) { state.checked = {}; state.tested = {}; state.qi = {}; save(); render(); }
+});
+render();
+fitLabels();
+</script>
+</body>
+</html>
